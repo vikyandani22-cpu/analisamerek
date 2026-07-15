@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trademark Analysis Dashboard — By Seraphine IP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#051C2C;            /* McKinsey deep blue */
+  --panel:#0B2A40;
+  --panel2:#0F3350;
+  --line:#1B4260;
+  --ink:#EAF2F8;
+  --muted:#8FA9BC;
+  --blue:#2251FF;          /* McKinsey electric blue */
+  --cyan:#00A9F4;
+  --cyan-soft:#66D2FF;
+  --white:#FFFFFF;
+  --green:#3DDC97; --green-bg:rgba(61,220,151,.14);
+  --amber:#FFC24B; --amber-bg:rgba(255,194,75,.14);
+  --orange:#FF8A3D; --orange-bg:rgba(255,138,61,.14);
+  --red:#FF5C5C;   --red-bg:rgba(255,92,92,.14);
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;
+  background-image:radial-gradient(900px 500px at 85% -10%, rgba(34,81,255,.22) 0%, transparent 60%),
+                   radial-gradient(700px 420px at 0% 100%, rgba(0,169,244,.14) 0%, transparent 55%);}
+h1,h2,h3{font-family:'Archivo',sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 80px}
+
+/* ===== Header ===== */
+header.app{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;background:linear-gradient(120deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:16px;margin-bottom:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mono{width:48px;height:48px;border-radius:50%;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-size:22px;color:var(--cyan);background:rgba(0,169,244,.08)}
+.brand small{display:block;letter-spacing:.24em;font-size:9.5px;color:var(--muted);text-transform:uppercase}
+.brand b{font-family:'Fraunces',serif;font-size:17px;color:var(--white);letter-spacing:.06em}
+header.app h1{font-size:clamp(18px,2.6vw,26px);font-weight:900;color:var(--white);letter-spacing:.02em;text-transform:uppercase;text-align:center}
+header.app h1 span{display:block;font-weight:600;font-size:12.5px;color:var(--cyan);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+.meta{display:flex;flex-direction:column;gap:4px;align-items:flex-end;font-size:12px;color:var(--muted)}
+.meta input{border:none;border-bottom:1px dashed var(--line);background:transparent;font:600 12.5px 'Inter';color:var(--ink);text-align:right;width:135px;color-scheme:dark}
+.meta input:focus{outline:none;border-bottom-color:var(--cyan)}
+
+/* ===== Tabs ===== */
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{font:700 13px 'Archivo';letter-spacing:.04em;padding:10px 22px;border-radius:99px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);cursor:pointer;transition:.18s}
+.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 18px rgba(34,81,255,.4)}
+.tabs button:hover:not(.active){border-color:var(--cyan);color:var(--white)}
+.tabs .spacer{flex:1}
+.tabs .ghost{border-style:dashed}
+.tabs .print{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+
+/* ===== Cards ===== */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card>h2{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--white);margin-bottom:14px}
+.card>h2 .tag{background:var(--blue);color:#fff;font-size:11px;padding:3px 10px;border-radius:4px;letter-spacing:.05em}
+.hint{font-size:12px;color:var(--muted);margin-top:-8px;margin-bottom:12px}
+
+/* ===== Form ===== */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.grid3{grid-template-columns:1fr}}
+.field label{display:block;font:600 11px 'Inter';letter-spacing:.06em;color:var(--cyan-soft);margin-bottom:5px;text-transform:uppercase}
+.field input[type=text],.field input[type=number],.field select,.field textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#08243A;font:500 13.5px 'Inter';color:var(--ink);color-scheme:dark}
+.field textarea{min-height:64px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(0,169,244,.35);border-color:var(--cyan)}
+.autoProduk{background:#08243A;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);min-height:44px;white-space:pre-line}
+.autoProduk .empty{color:var(--muted);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--blue);color:#fff;border-radius:99px;padding:4px 10px;font-size:12px;display:flex;align-items:center;gap:6px}
+.chip button{background:none;border:none;color:var(--cyan-soft);cursor:pointer;font-size:13px;line-height:1}
+
+/* similarity table */
+table.sim{width:100%;border-collapse:collapse}
+table.sim th{font:700 11px 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line)}
+table.sim td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.sim input,table.sim select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:500 13px 'Inter';background:#08243A;color:var(--ink);color-scheme:dark}
+.btn{font:700 12.5px 'Archivo';letter-spacing:.04em;padding:9px 16px;border-radius:8px;border:1px solid var(--blue);
+  background:var(--blue);color:#fff;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.sub{background:transparent;color:var(--cyan-soft);border-color:var(--line)}
+.btn.gold{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.btn.del{background:transparent;border-color:var(--red);color:var(--red);padding:6px 10px}
+.rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* score sliders */
+.factor{display:grid;grid-template-columns:minmax(200px,1.4fr) 3fr 90px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.factor:last-child{border-bottom:none}
+.factor .name{font:600 13px 'Inter';color:var(--ink);display:flex;align-items:flex-start;gap:7px}
+.factor .name small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.info{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--cyan);color:var(--cyan);background:transparent;
+  font:700 12px 'Inter';cursor:pointer;line-height:1;margin-top:1px;touch-action:manipulation;pointer-events:auto}
+.info:hover,.info:focus{background:var(--cyan);color:var(--bg);outline:none}
+.namelink{cursor:pointer}
+.namelink:hover{color:var(--cyan-soft)}
+.factor input[type=range]{width:100%;accent-color:var(--cyan)}
+.factor .val{font:800 15px 'Archivo';color:var(--cyan-soft);text-align:right}
+.factor .val small{color:var(--muted);font-weight:600;font-size:11px}
+@media(max-width:680px){.factor{grid-template-columns:1fr;gap:6px}.factor .val{text-align:left}}
+
+/* modal */
+.modalbg{position:fixed;inset:0;background:rgba(2,12,20,.72);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.modalbg.open{display:flex}
+.modal{background:var(--panel2);border:1px solid var(--cyan);border-radius:14px;max-width:520px;width:100%;padding:22px;max-height:82vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h3{color:var(--white);font-size:15px;margin-bottom:4px}
+.modal .sub{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+.modal table{width:100%;border-collapse:collapse;font-size:12.5px}
+.modal td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.modal td:first-child{font:800 13px 'Archivo';color:var(--cyan-soft);white-space:nowrap;width:78px}
+.modal .close{margin-top:16px;width:100%}
+
+/* spectrum */
+.spectrum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.spec{border:1.5px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;background:#08243A;transition:.15s}
+.spec b{display:block;font:800 12px 'Archivo';letter-spacing:.05em;color:var(--ink)}
+.spec small{color:var(--muted);font-size:11px}
+.spec.on{border-color:var(--cyan);background:rgba(0,169,244,.12);box-shadow:0 2px 14px rgba(0,169,244,.35)}
+.spec.on b{color:var(--cyan)}
+@media(max-width:680px){.spectrum{grid-template-columns:repeat(2,1fr)}}
+.speclegend{font-size:12px;color:var(--muted)}
+
+/* risk toggles */
+.riskitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.riskitem:last-child{border-bottom:none}
+.riskitem .q{font:500 13px 'Inter'}
+.tri{display:flex;gap:4px}
+.tri button{font:600 11.5px 'Inter';padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tri button.t-ok{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.tri button.t-warn{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
+.tri button.t-bad{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+
+/* swot input */
+.swotgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:820px){.swotgrid{grid-template-columns:1fr}}
+.swotbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#08243A}
+.swotbox h3{font-size:12px;letter-spacing:.08em;color:#04121D;padding:8px 12px;text-transform:uppercase}
+.swotbox.s h3{background:var(--green)}.swotbox.w h3{background:var(--amber)}
+.swotbox.o h3{background:var(--cyan)}.swotbox.t h3{background:var(--red)}
+.swotbox ul{list-style:none;padding:10px 12px;min-height:56px}
+.swotbox li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.swotbox li button{background:none;border:none;color:var(--red);cursor:pointer}
+.swotadd{display:flex;gap:6px;padding:8px 12px 12px}
+.swotadd input{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:500 12.5px 'Inter';background:#0B2A40;color:var(--ink)}
+.swotadd button{border:none;background:var(--blue);color:#fff;border-radius:6px;padding:0 12px;cursor:pointer;font-size:16px}
+
+/* checklist */
+.checkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.checkgrid label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px;background:#08243A;cursor:pointer;font-size:12.5px}
+.checkgrid input{accent-color:var(--cyan);margin-top:2px}
+
+/* ===== DASHBOARD ===== */
+#dash .dgrid{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:980px){#dash .dgrid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.panel h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--white);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h2::before{content:"";width:16px;height:3px;background:var(--cyan);border-radius:2px}
+.markbox{border:1px solid var(--line);border-radius:10px;padding:18px;text-align:center;background:linear-gradient(160deg,#0F3350,#082238);margin-bottom:12px}
+.markbox .flower{font-size:26px;color:var(--cyan)}
+.markbox .nm{font-family:'Fraunces',serif;font-weight:700;font-size:24px;color:var(--white);letter-spacing:.12em;text-transform:uppercase;margin:4px 0 2px}
+.markbox small{letter-spacing:.28em;font-size:9px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:112px 1fr;gap:4px 10px;font-size:12.5px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{color:var(--ink);font-weight:500}
+.kv dd .sub{color:var(--muted);font-size:11.5px}
+
+/* gauge */
+.gaugewrap{text-align:center}
+.gauge-num{font:900 44px 'Archivo';color:var(--white);margin-top:-72px}
+.gauge-sub{font:700 12px 'Archivo';letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.riskpill{display:inline-block;margin-top:10px;padding:7px 20px;border-radius:99px;font:800 13px 'Archivo';letter-spacing:.08em}
+.scalebar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px}
+.scalebar div{height:8px;border-radius:4px}
+.scalelbl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:8.5px;color:var(--muted);text-align:center;margin-top:4px}
+.scalelbl b{display:block;font-size:9.5px;color:var(--ink)}
+.scaleptr{position:relative;height:12px;margin-top:2px}
+.scaleptr span{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--cyan)}
+
+/* score table dash */
+.sctable{width:100%;border-collapse:collapse;font-size:12.5px}
+.sctable td{padding:6px 4px;border-bottom:1px dashed var(--line)}
+.sctable .bar{height:8px;background:#123A57;border-radius:4px;overflow:hidden;min-width:70px}
+.sctable .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:4px}
+.sctable .num{font:800 13px 'Archivo';text-align:right;white-space:nowrap;color:var(--cyan-soft)}
+.sctable .num small{color:var(--muted);font-weight:600}
+.totalrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;background:var(--blue);border-radius:8px;color:#fff}
+.totalrow b{font:900 24px 'Archivo'}.totalrow b small{font-size:13px;color:#BBD0FF}
+
+/* dash similarity */
+.dsim{width:100%;border-collapse:collapse;font-size:12.5px}
+.dsim th{font:700 10.5px 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px;border-bottom:2px solid var(--line)}
+.dsim td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.simpct{font:800 14px 'Archivo'}
+.badge{padding:2px 9px;border-radius:99px;font:600 11px 'Inter'}
+.b-green{background:var(--green-bg);color:var(--green)}.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-red{background:var(--red-bg);color:var(--red)}.b-gray{background:rgba(143,169,188,.15);color:var(--muted)}
+
+/* spectrum dash */
+.dspec{display:flex;justify-content:space-between;position:relative;margin:22px 6px 8px}
+.dspec::before{content:"";position:absolute;top:11px;left:4%;right:4%;height:2px;background:var(--line)}
+.dspec .pt{position:relative;text-align:center;width:20%}
+.dspec .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--cyan);background:var(--panel);margin:0 auto 5px;display:flex;align-items:center;justify-content:center;color:#04121D;font-size:12px;font-weight:800}
+.dspec .pt.on .dot{background:var(--green);border-color:var(--green)}
+.dspec b{font:800 10px 'Archivo';letter-spacing:.03em;display:block;color:var(--ink)}
+.dspec small{font-size:9.5px;color:var(--muted)}
+.conclusion{background:rgba(0,169,244,.1);border:1px solid rgba(0,169,244,.4);border-radius:8px;padding:12px;font-size:12.5px;margin-top:12px}
+.conclusion b{color:var(--cyan-soft)}
+
+/* dash risk & checklist */
+.drisk li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line);list-style:none}
+.drisk li:last-child{border-bottom:none}
+.dcheck{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.dcheck div{display:flex;gap:8px;align-items:center;font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#08243A}
+.mark-ok{color:var(--green);font-weight:800}.mark-no{color:var(--red);font-weight:800}
+
+/* dash swot */
+.dswot{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:980px){.dswot{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.dswot{grid-template-columns:1fr}}
+.dswot .col h3{font-size:11px;letter-spacing:.08em;color:#04121D;padding:6px 10px;border-radius:6px 6px 0 0;text-transform:uppercase}
+.dswot .col ul{list-style:none;border:1px solid var(--line);border-top:none;border-radius:0 0 6px 6px;padding:8px 10px;font-size:12px;min-height:80px;background:#08243A}
+.dswot .col li{padding:3px 0;display:flex;gap:6px}
+.dswot .col li::before{content:"•";color:var(--cyan);font-weight:800}
+
+/* recommendation */
+.recgrid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:820px){.recgrid{grid-template-columns:1fr}}
+.recsteps li{font-size:13px;padding:5px 0;display:flex;gap:8px;list-style:none}
+.recsteps li::before{content:"☑";color:var(--green);font-weight:800}
+.recstatus{border-radius:10px;padding:20px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.recstatus .big{font:900 15px 'Archivo';letter-spacing:.05em;text-transform:uppercase}
+.recstatus .ico{font-size:34px}
+
+.empty{color:var(--muted);font-size:12.5px;font-style:italic}
+footer{margin-top:20px;text-align:center;font-size:11px;color:var(--muted)}
+
+/* ================= PRINT (tema terang otomatis) ================= */
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  :root{
+    --bg:#FFFFFF;--panel:#FFFFFF;--panel2:#F3F6FA;--line:#C9D4DE;
+    --ink:#14212B;--muted:#5A6B79;--white:#0A2540;
+    --cyan-soft:#0A66C2;
+  }
+  body{background:#fff!important;background-image:none!important;font-size:12px}
+  .tabs,.modalbg,.no-print,footer{display:none!important}
+  #inputView{display:none!important}
+  #dash{display:block!important}
+  .wrap{padding:0;max-width:100%}
+  header.app{background:#fff;border-color:#C9D4DE;border-radius:0;border-width:0 0 2px 0;padding:8px 4px;margin-bottom:10px}
+  .meta input{color:#14212B}
+  .panel,.card{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  #dash .dgrid{grid-template-columns:1fr 1.1fr 1fr}
+  .markbox,.dcheck div,.dswot .col ul,.swotbox{background:#F7FAFC!important}
+  .totalrow{background:var(--blue)!important;color:#fff!important}
+  .gauge-num{color:#0A2540}
+  a{text-decoration:none;color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="app">
+  <div class="brand">
+    <div class="mono">S</div>
+    <div><b>BY SERAPHINE</b><small>Intellectual Property Services</small></div>
+  </div>
+  <h1>Trademark Analysis Dashboard<span>Analisa Peluang Pendaftaran Merek</span></h1>
+  <div class="meta">
+    <div>Tanggal Analisa <input type="date" id="mDate"></div>
+    <div>Analyst <input type="text" id="mAnalyst" placeholder="Nama analis" value="Viky Andani"></div>
+  </div>
+</header>
+
+<nav class="tabs no-print">
+  <button id="tabInput" class="active" onclick="switchTab('input')">1 · Input Data</button>
+  <button id="tabDash" onclick="switchTab('dash')">2 · Dashboard Hasil</button>
+  <div class="spacer"></div>
+  <button class="ghost" onclick="loadSample()">Isi Contoh (Batik Megah)</button>
+  <button class="ghost" onclick="resetAll()">Reset</button>
+  <button class="print" onclick="printDash()">🖨 Cetak / PDF</button>
+</nav>
+
+<!-- ================= INPUT VIEW ================= -->
+<div id="inputView">
+
+  <div class="card">
+    <h2><span class="tag">1</span> Informasi Merek</h2>
+    <div class="grid3">
+      <div class="field"><label>Nama Merek</label><input type="text" id="fNama" placeholder="cth: BATIK MEGAH" oninput="render()"></div>
+      <div class="field"><label>Pemohon</label><input type="text" id="fPemohon" placeholder="cth: PT Batik Megah Indonesia"></div>
+      <div class="field"><label>Negara</label><input type="text" id="fNegara" value="Indonesia"></div>
+      <div class="field"><label>Tipe Merek</label>
+        <select id="fTipe">
+          <option>Merek Kata & Lukisan</option><option>Merek Kata</option><option>Merek Lukisan</option>
+          <option>Merek 3 Dimensi</option><option>Merek Suara</option><option>Merek Hologram</option>
+        </select>
+      </div>
+      <div class="field"><label>Status Analisa</label>
+        <select id="fStatus"><option>Pre-Filing (Sebelum Pendaftaran)</option><option>Masa Pengumuman</option><option>Pemeriksaan Substantif</option><option>Pasca Pendaftaran</option></select>
+      </div>
+      <div class="field"><label>Kelas Nice (1–45) — tekan Enter untuk menambah</label>
+        <input type="number" id="fKelasInput" min="1" max="45" placeholder="cth: 24" onkeydown="if(event.key==='Enter'){addKelas();event.preventDefault()}">
+        <div class="chips" id="kelasChips"></div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Produk / Jasa per Kelas — otomatis sesuai Kamus Klasifikasi Nice (DJKI)</label>
+      <div class="autoProduk" id="autoProduk"><span class="empty">Pilih kelas Nice di atas, deskripsi resmi kelas akan muncul otomatis di sini.</span></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>Detailing Produk / Jasa — tulis rincian spesifik milik Anda</label>
+      <textarea id="fDetail" placeholder="cth: Kain batik tulis premium motif megamendung, kemeja batik pria & wanita, jasa toko retail batik online dan offline..." oninput="render()"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">2</span> Similarity Check — Pencarian DJKI</h2>
+    <p class="hint">Masukkan merek pembanding hasil pencarian database DJKI (pdki-indonesia.dgip.go.id). Persentase similarity berdasarkan kombinasi fonetik, visual, konseptual, dan kelas barang/jasa.</p>
+    <table class="sim">
+      <thead><tr><th style="width:36px">No</th><th>Merek Pembanding</th><th style="width:130px">Kelas</th><th style="width:120px">Similarity %</th><th style="width:150px">Status</th><th style="width:60px"></th></tr></thead>
+      <tbody id="simRows"></tbody>
+    </table>
+    <div class="rowbtns">
+      <button class="btn sub" onclick="addSim()">+ Tambah Merek Pembanding</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">3</span> Analisa Kekuatan Merek (Distinctiveness)</h2>
+    <div class="spectrum" id="spectrum"></div>
+    <p class="speclegend">Semakin ke kanan, semakin kuat daya pembeda merek dan semakin mudah dilindungi secara hukum.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">4</span> Risk Analysis — UU No. 20 Tahun 2016</h2>
+    <p class="hint">Tandai setiap potensi pelanggaran ketentuan absolut & relatif. Jawaban "Ya" pada salah satu poin akan menurunkan skor dan mengubah rekomendasi.</p>
+    <div id="riskList"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">5</span> Score Breakdown</h2>
+    <p class="hint">Geser slider untuk menilai tiap faktor. Klik tombol <b style="color:var(--cyan)">ⓘ</b> untuk melihat standar penilaian tiap faktor, atau gunakan kalkulasi otomatis berdasarkan data di atas. Skor tinggi = kondisi aman.</p>
+    <div id="factorList"></div>
+    <div class="rowbtns">
+      <button class="btn gold" onclick="autoCalc()">⚡ Hitung Otomatis dari Data</button>
+      <span style="align-self:center;font:800 15px 'Archivo';color:var(--cyan-soft)">Total: <span id="liveTotal">0</span>/100</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">6</span> SWOT Analysis</h2>
+    <div class="swotgrid" id="swotInput"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">7</span> Checklist Sebelum Memberikan Hasil ke Client</h2>
+    <div class="checkgrid" id="checkGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="tag">8</span> Rekomendasi / Statement</h2>
+    <p class="hint">Tulis rekomendasi, catatan strategis, atau statement resmi Anda. Teks ini akan tampil menonjol pada bagian Rekomendasi &amp; Kesimpulan di dashboard dan ikut tercetak pada laporan PDF.</p>
+    <div class="field">
+      <textarea id="fStatement" style="min-height:110px" placeholder="cth: Merek dinilai layak diajukan segera untuk mengunci prioritas tanggal penerimaan. Siapkan varian logo alternatif sebagai mitigasi jika muncul oposisi dari pemilik BATIK MEGA pada masa pengumuman..." oninput="render()"></textarea>
+    </div>
+  </div>
+
+  <div class="rowbtns" style="justify-content:flex-end">
+    <button class="btn" style="padding:12px 28px" onclick="switchTab('dash')">Lihat Dashboard Hasil →</button>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD VIEW ================= -->
+<div id="dash" style="display:none"></div>
+
+<footer>Trademark Analysis Dashboard · By Seraphine IP · Kerangka penilaian internal — bukan pengganti opini hukum konsultan HKI terdaftar.</footer>
+</div>
+
+<!-- Modal rubrik -->
+<div class="modalbg" id="modalbg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalbox"></div>
+</div>
+
+<script>
+/* ================= KAMUS KLASIFIKASI NICE (ringkasan resmi DJKI) ================= */
+const NICE={
+1:'Bahan kimia untuk industri, ilmu pengetahuan, fotografi, pertanian, hortikultura dan kehutanan',
+2:'Cat, pernis, lak; bahan pencegah karat dan kerusakan kayu; bahan pewarna',
+3:'Kosmetik, sediaan pembersih, sabun, wewangian, minyak esensial',
+4:'Minyak dan lemak industri, pelumas, bahan bakar, lilin dan sumbu penerangan',
+5:'Sediaan farmasi, obat-obatan, suplemen makanan, sediaan sanitasi medis',
+6:'Logam biasa dan paduannya, bahan bangunan dari logam, barang kecil dari besi',
+7:'Mesin, peralatan mesin, motor dan mesin penggerak (kecuali kendaraan darat)',
+8:'Perkakas dan alat tangan, alat pemotong, pisau, senjata sisi',
+9:'Perangkat elektronik, komputer, software, alat ukur dan instrumen ilmiah',
+10:'Peralatan dan instrumen bedah, medis, kedokteran gigi dan kedokteran hewan',
+11:'Alat penerangan, pemanas, pendingin, memasak, pengering dan sanitasi',
+12:'Kendaraan; alat untuk bergerak di darat, udara atau air',
+13:'Senjata api, amunisi dan proyektil, bahan peledak, kembang api',
+14:'Logam mulia dan paduannya, perhiasan, batu mulia, jam dan arloji',
+15:'Alat-alat musik',
+16:'Kertas, karton, barang cetakan, alat tulis, bahan pengajaran',
+17:'Karet, getah perca, plastik setengah jadi, bahan penyekat dan isolasi',
+18:'Kulit dan imitasi kulit, tas, koper, payung, tongkat',
+19:'Bahan bangunan bukan logam, pipa kaku bukan logam, aspal',
+20:'Perabot rumah/furnitur, cermin, bingkai gambar, barang dari kayu',
+21:'Perkakas dan wadah rumah tangga dan dapur, barang pecah belah, sisir dan spons',
+22:'Tali, tambang, jaring, tenda, terpal, layar, karung',
+23:'Benang untuk keperluan tekstil',
+24:'Kain batik, tekstil dan pengganti tekstil, penutup tempat tidur dan meja',
+25:'Pakaian, busana, alas kaki, tutup kepala',
+26:'Renda dan sulaman, pita, kancing, kait dan mata kait, jarum',
+27:'Karpet, permadani, keset, tikar, penutup lantai dan dinding',
+28:'Permainan, mainan, peralatan video game, alat senam dan olahraga',
+29:'Daging, ikan, unggas; buah dan sayuran olahan; telur, susu dan produk susu',
+30:'Kopi, teh, kakao, beras, tepung, roti, kue, bumbu dan rempah',
+31:'Produk pertanian, perkebunan dan kehutanan mentah, hewan hidup, tanaman segar',
+32:'Bir, minuman non-alkohol, air mineral, jus buah dan sirup',
+33:'Minuman beralkohol (kecuali bir)',
+34:'Tembakau, rokok, barang keperluan perokok, korek api',
+35:'Periklanan, manajemen usaha, administrasi, toko retail, jasa penjualan',
+36:'Asuransi, urusan keuangan, moneter, dan real estat/properti',
+37:'Konstruksi bangunan, perbaikan, jasa instalasi',
+38:'Jasa telekomunikasi',
+39:'Transportasi, pengemasan dan penyimpanan barang, pengaturan perjalanan',
+40:'Perlakuan dan pengolahan bahan/material',
+41:'Pendidikan, penyediaan pelatihan, hiburan, kegiatan olahraga dan kebudayaan',
+42:'Jasa ilmiah dan teknologi, riset, desain dan pengembangan software/IT',
+43:'Jasa penyediaan makanan dan minuman (restoran, kafe), akomodasi sementara (hotel)',
+44:'Jasa medis, perawatan kesehatan dan kecantikan, jasa pertanian dan hortikultura',
+45:'Jasa hukum, jasa keamanan, jasa pribadi dan sosial'
+};
+
+/* ================= FAKTOR & RUBRIK PENILAIAN ================= */
+const FACTORS=[
+{id:'identik',name:'Identik (Database DJKI)',max:30,w:'30%',desc:'Tidak ada merek identik terdaftar',
+ rubric:[['26–30','Tidak ditemukan merek identik; similarity tertinggi < 40% atau seluruh pembanding berada di kelas berbeda.'],
+         ['16–25','Similarity tertinggi 40–70%; masih terdapat ruang pembeda yang jelas di kelas yang sama.'],
+         ['6–15','Similarity tertinggi 70–90% dan berada di kelas sama/sejenis — risiko penolakan Pasal 21 meningkat.'],
+         ['0–5','Ditemukan merek identik atau similarity ≥ 90% berstatus aktif di kelas yang sama. Hampir pasti ditolak.']]},
+{id:'fonetik',name:'Fonetik (Kemiripan Bunyi)',max:15,w:'15%',desc:'Perbedaan pengucapan dgn merek lain',
+ rubric:[['13–15','Bunyi/pengucapan jelas berbeda dari seluruh merek pembanding.'],
+         ['8–12','Terdapat kemiripan sebagian suku kata, namun kesan bunyi keseluruhan masih berbeda.'],
+         ['4–7','Sangat mirip — hanya berbeda 1 suku kata / akhiran (cth: MEGAH vs MEGA).'],
+         ['0–3','Bunyi identik atau nyaris tidak dapat dibedakan saat diucapkan.']]},
+{id:'visual',name:'Visual (Kemiripan Tampilan)',max:10,w:'10%',desc:'Perbedaan tampilan logo/tulisan',
+ rubric:[['9–10','Tampilan huruf, logo, komposisi dan warna sangat berbeda dari pembanding.'],
+         ['6–8','Ada elemen serupa (kata umum/ikon sejenis) namun komposisi keseluruhan berbeda.'],
+         ['3–5','Kemiripan visual dominan pada elemen utama merek.'],
+         ['0–2','Tampilan nyaris identik / berpotensi membingungkan konsumen.']]},
+{id:'konseptual',name:'Konseptual (Makna/Arti)',max:10,w:'10%',desc:'Perbedaan makna dgn merek lain',
+ rubric:[['9–10','Makna/konsep merek sepenuhnya berbeda dari pembanding.'],
+         ['6–8','Ada irisan makna namun kesan komersial keseluruhan berbeda.'],
+         ['3–5','Makna sangat mirip; konsumen dapat mengira berasal dari sumber yang sama.'],
+         ['0–2','Makna identik / terjemahan langsung dari merek pembanding.']]},
+{id:'distinct',name:'Distinctiveness (Kekuatan Merek)',max:10,w:'10%',desc:'Daya pembeda merek',
+ rubric:[['10','FANCIFUL — kata ciptaan baru tanpa makna sebelumnya (perlindungan terkuat).'],
+         ['8–9','ARBITRARY — kata umum dipakai di luar makna aslinya / kombinasi bermakna baru.'],
+         ['5–7','SUGGESTIVE — mengisyaratkan karakteristik produk secara tidak langsung.'],
+         ['2–4','DESCRIPTIVE — menggambarkan langsung produk/jasa; lemah, butuh secondary meaning.'],
+         ['0–1','GENERIC — nama umum produk itu sendiri; tidak dapat dilindungi.']]},
+{id:'kelas',name:'Kelas Nice (Barang/Jasa)',max:10,w:'10%',desc:'Ketepatan & ketersediaan kelas',
+ rubric:[['9–10','Kelas dipilih tepat sesuai bisnis dan relatif bersih dari merek mirip berstatus aktif.'],
+         ['6–8','Kelas tepat namun terdapat merek mirip aktif di kelas yang sama.'],
+         ['3–5','Kelas padat dengan banyak merek serupa; perlu strategi sub-kelas/uraian barang.'],
+         ['0–2','Kelas tidak sesuai dengan produk/jasa aktual atau seluruh kelas terblokir merek mirip.']]},
+{id:'terkenal',name:'Merek Terkenal',max:5,w:'5%',desc:'Tidak meniru merek terkenal',
+ rubric:[['5','Tidak ada indikasi meniru merek terkenal (well-known mark) dalam/luar negeri.'],
+         ['3–4','Ada kemiripan minor dengan merek terkenal namun beda kelas & kesan — perlu diperhatikan.'],
+         ['1–2','Kemiripan cukup kuat dengan merek terkenal; berisiko oposisi/gugatan.'],
+         ['0','Jelas meniru merek terkenal — dilarang Pasal 21 ayat (1) huruf b & c.']]},
+{id:'dilarang',name:'Unsur Dilarang (UU Merek)',max:5,w:'5%',desc:'Bebas unsur yang dilarang UU',
+ rubric:[['5','Seluruh poin Risk Analysis dijawab "Tidak" — bebas unsur larangan Pasal 20 & 21.'],
+         ['3–4','Terdapat poin "Perlu Diperhatikan" — siapkan argumentasi/bukti pendukung.'],
+         ['0–2','Terdapat poin "Ya" — melanggar ketentuan absolut, wajib revisi sebelum diajukan.']]},
+];
+const SPECTRUM=[
+  {id:'generic',b:'GENERIC',s:'Sangat Lemah',score:1,txt:'bersifat <b>GENERIC</b> (nama umum produk itu sendiri). Hampir tidak memiliki daya pembeda dan sangat sulit didaftarkan.'},
+  {id:'descriptive',b:'DESCRIPTIVE',s:'Lemah',score:3,txt:'bersifat <b>DESCRIPTIVE</b> (menggambarkan langsung produk/jasa). Daya pembeda lemah, berisiko ditolak kecuali memperoleh secondary meaning.'},
+  {id:'suggestive',b:'SUGGESTIVE',s:'Sedang',score:6,txt:'bersifat <b>SUGGESTIVE</b> (mengisyaratkan karakteristik produk secara tidak langsung). Daya pembeda sedang dan dapat dilindungi.'},
+  {id:'arbitrary',b:'ARBITRARY',s:'Kuat',score:8,txt:'bersifat <b>ARBITRARY</b> (kata umum digabung menjadi makna baru). Memiliki kekuatan pembeda yang <b>kuat</b>, sehingga lebih mudah dilindungi.'},
+  {id:'fanciful',b:'FANCIFUL',s:'Sangat Kuat',score:10,txt:'bersifat <b>FANCIFUL</b> (kata ciptaan baru tanpa makna sebelumnya). Daya pembeda <b>sangat kuat</b> — tingkat perlindungan tertinggi.'},
+];
+const RISKS=[
+  'Bertentangan dgn Pancasila / Moralitas','Menyesatkan / Tidak sesuai kualitas','Nama Negara / Lembaga Pemerintah',
+  'Lambang Negara / Simbol Resmi','Nama Orang Terkenal / Tokoh Publik','Merek Terkenal Milik Pihak Lain',
+  'Indikasi Geografis','Tidak memiliki daya pembeda',
+];
+const CHECKS=[
+  'Pencarian Database DJKI (Identik)','Pencarian Fonetik (Kemiripan Bunyi)','Pencarian Visual (Kemiripan Tampilan)',
+  'Pencarian Konseptual (Kemiripan Makna)','Kelas Nice (Identik / Sejenis)','Merek Terkenal (Indikasi Meniru)',
+  'Unsur Larangan (UU Merek)','Pencarian Umum (Sosmed, Web, Marketplace, Domain)','Potensi Sengketa (Riwayat Oposisi)','Dokumentasi & Bukti (Screen Capture)'
+];
+let S={
+  kelas:[], sims:[], spec:'arbitrary',
+  risk:RISKS.map(()=> 'tidak'),
+  scores:Object.fromEntries(FACTORS.map(f=>[f.id,f.max])),
+  swot:{S:[],W:[],O:[],T:[]},
+  checks:CHECKS.map(()=>false),
+};
+
+/* ================= HELPERS ================= */
+function esc(x){return (x||'').replace(/</g,'&lt;')}
+function produkAuto(){return S.kelas.map(k=>`${k}: ${NICE[k]}`).join('\n')}
+function renderAutoProduk(){
+  const el=document.getElementById('autoProduk');
+  el.innerHTML=S.kelas.length?esc(produkAuto()):'<span class="empty">Pilih kelas Nice di atas, deskripsi resmi kelas akan muncul otomatis di sini.</span>';
+}
+
+/* ================= MODAL RUBRIK ================= */
+function openRubric(id){
+  const f=FACTORS.find(x=>x.id===id);
+  document.getElementById('modalbox').innerHTML=`
+    <h3>${f.name}</h3>
+    <div class="sub">Standar Penilaian · Skor Maks ${f.max} · Bobot ${f.w}</div>
+    <table>${f.rubric.map(([r,t])=>`<tr><td>${r}</td><td>${t}</td></tr>`).join('')}</table>
+    <button class="btn close" onclick="closeModal()">Tutup</button>`;
+  document.getElementById('modalbg').classList.add('open');
+}
+function closeModal(){document.getElementById('modalbg').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ================= INPUT BUILDERS ================= */
+function buildFactors(){
+  document.getElementById('factorList').innerHTML=FACTORS.map(f=>`
+    <div class="factor">
+      <div class="name"><button type="button" class="info" data-rubric="${f.id}" aria-label="Lihat standar penilaian ${f.name}" title="Lihat standar penilaian">i</button>
+        <span class="namelink" data-rubric="${f.id}" title="Klik untuk melihat standar penilaian">${f.name}<small>${f.desc} · bobot ${f.w}</small></span></div>
+      <input type="range" min="0" max="${f.max}" value="${S.scores[f.id]}" id="rg_${f.id}" onchange="render()">
+      <div class="val" id="val_${f.id}">${S.scores[f.id]}<small>/${f.max}</small></div>
+    </div>`).join('');
+  FACTORS.forEach(f=>{
+    document.getElementById('rg_'+f.id).addEventListener('input',e=>{
+      S.scores[f.id]=+e.target.value;
+      document.getElementById('val_'+f.id).innerHTML=e.target.value+`<small>/${f.max}</small>`;
+      liveTotal();
+    });
+  });
+  // Klik tombol ⓘ ATAU nama faktor akan membuka rubrik standar penilaian
+  document.querySelectorAll('#factorList [data-rubric]').forEach(el=>{
+    el.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      openRubric(el.getAttribute('data-rubric'));
+    });
+  });
+  liveTotal();
+}
+function liveTotal(){
+  const t=FACTORS.reduce((a,f)=>a+(+S.scores[f.id]),0);
+  document.getElementById('liveTotal').textContent=t;
+  return t;
+}
+function buildSpectrum(){
+  document.getElementById('spectrum').innerHTML=SPECTRUM.map(sp=>`
+    <div class="spec ${S.spec===sp.id?'on':''}" onclick="S.spec='${sp.id}';buildSpectrum();render()">
+      <b>${sp.b}</b><small>${sp.s}</small>
+    </div>`).join('');
+}
+function buildRisks(){
+  document.getElementById('riskList').innerHTML=RISKS.map((r,i)=>{
+    const v=S.risk[i];
+    return `<div class="riskitem"><div class="q">${r}</div>
+      <div class="tri">
+        <button class="${v==='tidak'?'t-ok':''}" onclick="setRisk(${i},'tidak')">Tidak</button>
+        <button class="${v==='perlu'?'t-warn':''}" onclick="setRisk(${i},'perlu')">Perlu Diperhatikan</button>
+        <button class="${v==='ya'?'t-bad':''}" onclick="setRisk(${i},'ya')">Ya</button>
+      </div></div>`;
+  }).join('');
+}
+function setRisk(i,v){S.risk[i]=v;buildRisks();render();}
+function buildSwotInput(){
+  const cfg=[['S','Strengths','s'],['W','Weaknesses','w'],['O','Opportunities','o'],['T','Threats','t']];
+  document.getElementById('swotInput').innerHTML=cfg.map(([k,t,c])=>`
+    <div class="swotbox ${c}"><h3>${t}</h3>
+      <ul>${S.swot[k].map((x,i)=>`<li>${esc(x)}<button onclick="S.swot['${k}'].splice(${i},1);buildSwotInput();render()">✕</button></li>`).join('')||'<li style="border:none;color:var(--muted);font-style:italic">Belum ada poin</li>'}</ul>
+      <div class="swotadd"><input id="add_${k}" placeholder="Tambah poin lalu Enter" onkeydown="if(event.key==='Enter')addSwot('${k}')"><button onclick="addSwot('${k}')">+</button></div>
+    </div>`).join('');
+}
+function addSwot(k){
+  const el=document.getElementById('add_'+k);
+  if(el.value.trim()){S.swot[k].push(el.value.trim());el.value='';buildSwotInput();render();}
+}
+function buildChecks(){
+  document.getElementById('checkGrid').innerHTML=CHECKS.map((c,i)=>`
+    <label><input type="checkbox" ${S.checks[i]?'checked':''} onchange="S.checks[${i}]=this.checked;render()">${c}</label>`).join('');
+}
+function addKelas(){
+  const el=document.getElementById('fKelasInput');
+  const v=parseInt(el.value);
+  if(v>=1&&v<=45&&!S.kelas.includes(v)){S.kelas.push(v);S.kelas.sort((a,b)=>a-b);el.value='';renderKelas();renderAutoProduk();render();}
+}
+function renderKelas(){
+  document.getElementById('kelasChips').innerHTML=S.kelas.map(k=>`<span class="chip" title="${esc(NICE[k])}">Kelas ${k}<button onclick="S.kelas=S.kelas.filter(x=>x!==${k});renderKelas();renderAutoProduk();render()">✕</button></span>`).join('');
+}
+function addSim(d={nama:'',kelas:'',sim:0,status:'Aktif'}){S.sims.push({...d});renderSims();render();}
+function renderSims(){
+  document.getElementById('simRows').innerHTML=S.sims.map((s,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><input value="${esc(s.nama)}" oninput="S.sims[${i}].nama=this.value" onchange="render()" placeholder="Nama merek"></td>
+      <td><input value="${esc(s.kelas)}" oninput="S.sims[${i}].kelas=this.value" onchange="render()" placeholder="24, 25"></td>
+      <td><input type="number" min="0" max="100" value="${s.sim}" oninput="S.sims[${i}].sim=+this.value" onchange="render()"></td>
+      <td><select onchange="S.sims[${i}].status=this.value;render()">
+        ${['Aktif','Dalam Proses','Kedaluwarsa','Ditolak'].map(o=>`<option ${s.status===o?'selected':''}>${o}</option>`).join('')}
+      </select></td>
+      <td><button class="btn del" onclick="S.sims.splice(${i},1);renderSims();render()">✕</button></td>
+    </tr>`).join('');
+}
+
+/* ================= AUTO CALC ================= */
+function autoCalc(){
+  const maxSim=S.sims.length?Math.max(...S.sims.map(s=>+s.sim||0)):0;
+  S.scores.identik=maxSim>=95?0:Math.round((100-maxSim)/100*30);
+  S.scores.fonetik=Math.round((100-maxSim)/100*15);
+  S.scores.visual=Math.round(Math.max(0,(100-maxSim*0.8))/100*10);
+  S.scores.konseptual=Math.round(Math.max(0,(100-maxSim*0.7))/100*10);
+  S.scores.distinct=SPECTRUM.find(x=>x.id===S.spec).score;
+  S.scores.kelas=S.kelas.length?(maxSim>=85?7:10):5;
+  const bad=S.risk.filter(v=>v==='ya').length, warn=S.risk.filter(v=>v==='perlu').length;
+  S.scores.terkenal=(S.risk[5]==='ya'||S.risk[4]==='ya')?0:(S.risk[5]==='perlu'||S.risk[4]==='perlu')?3:5;
+  S.scores.dilarang=bad>0?0:(warn>0?3:5);
+  buildFactors();render();
+  switchTab('input');
+  window.scrollTo({top:document.getElementById('factorList').offsetTop-120,behavior:'smooth'});
+}
+
+/* ================= SCORING ================= */
+function totals(){
+  const total=FACTORS.reduce((a,f)=>a+(+S.scores[f.id]),0);
+  const hardStop=S.risk.some(v=>v==='ya');
+  let band,riskLbl,riskCls;
+  if(hardStop||total<60){band='TIDAK DIREKOMENDASIKAN';riskLbl='RISIKO : TINGGI';riskCls='red';}
+  else if(total<70){band='RISIKO TINGGI';riskLbl='RISIKO : TINGGI';riskCls='orange';}
+  else if(total<80){band='PERLU PERBAIKAN';riskLbl='RISIKO : MEDIUM-TINGGI';riskCls='amber';}
+  else if(total<90){band='AMAN';riskLbl='RISIKO : MEDIUM';riskCls='cyan';}
+  else{band='SANGAT AMAN';riskLbl='RISIKO : RENDAH';riskCls='green';}
+  return {total,band,riskLbl,riskCls,recommended:!hardStop&&total>=70,hardStop};
+}
+function gaugeSVG(pct){
+  const r=86,cx=110,cy=104,circ=Math.PI*r;
+  const ang=(pct/100)*180-180;
+  return `<svg viewBox="0 0 220 120" width="230" style="max-width:100%">
+    <defs><linearGradient id="gg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF5C5C"/><stop offset="45%" stop-color="#FFC24B"/><stop offset="100%" stop-color="#3DDC97"/>
+    </linearGradient></defs>
+    <path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="#123A57" stroke-width="17" stroke-linecap="round"/>
+    <path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="url(#gg)" stroke-width="17" stroke-linecap="round"
+      stroke-dasharray="${circ*pct/100} ${circ}"/>
+    <g transform="rotate(${ang} ${cx} ${cy})">
+      <polygon points="${cx+r-24},${cy-5} ${cx+r-2},${cy} ${cx+r-24},${cy+5}" fill="#00A9F4"/>
+    </g>
+  </svg>`;
+}
+function pill(cls,txt){
+  const map={red:['var(--red-bg)','var(--red)'],orange:['var(--orange-bg)','var(--orange)'],amber:['var(--amber-bg)','var(--amber)'],cyan:['rgba(0,169,244,.15)','var(--cyan)'],green:['var(--green-bg)','var(--green)']};
+  const [bg,fg]=map[cls];
+  return `<span class="riskpill" style="background:${bg};color:${fg};border:1px solid ${fg}">${txt}</span>`;
+}
+function simColor(p){return p>=80?'var(--red)':p>=60?'var(--orange)':p>=40?'var(--amber)':'var(--green)'}
+
+/* ================= DASHBOARD RENDER ================= */
+function render(){
+  const t=totals();
+  const nama=document.getElementById('fNama').value||'—';
+  const sp=SPECTRUM.find(x=>x.id===S.spec);
+  const pos=Math.min(Math.max(t.total,0),100);
+  const doneChecks=S.checks.filter(Boolean).length;
+  const detail=document.getElementById('fDetail').value;
+  const stmt=document.getElementById('fStatement').value.trim();
+
+  const recSteps = t.recommended ? [
+      'Dapat diajukan pendaftaran melalui DJKI (merek.dgip.go.id).',
+      'Lakukan monitoring aktif selama masa pengumuman (± 2 bulan) terhadap potensi oposisi.',
+      'Perkuat diferensiasi melalui desain logo dan strategi branding untuk memitigasi kemiripan fonetik.',
+      'Dokumentasikan bukti penggunaan (first use) sebagai amunisi jika terjadi sengketa.'
+    ] : [
+      'Tunda pengajuan — lakukan rebranding atau modifikasi elemen merek terlebih dahulu.',
+      'Konsultasikan hasil ini dengan konsultan HKI terdaftar sebelum langkah berikutnya.',
+      'Ulangi pencarian DJKI setelah revisi merek dan hitung ulang skor kelayakan.'
+    ];
+
+  document.getElementById('dash').innerHTML=`
+  <div class="dgrid">
+    <div class="panel">
+      <h2>1. Informasi Merek</h2>
+      <div class="markbox"><div class="flower">✦</div><div class="nm">${esc(nama)}</div><small>EST. ${new Date().getFullYear()}</small></div>
+      <dl class="kv">
+        <dt>Nama Merek</dt><dd>${esc(nama)}</dd>
+        <dt>Pemohon</dt><dd>${esc(document.getElementById('fPemohon').value)||'—'}</dd>
+        <dt>Kelas Nice</dt><dd>${S.kelas.join(', ')||'—'}</dd>
+        <dt>Produk / Jasa</dt><dd style="white-space:pre-line">${esc(produkAuto())||'—'}</dd>
+        ${detail?`<dt>Detailing</dt><dd class="sub" style="white-space:pre-line">${esc(detail)}</dd>`:''}
+        <dt>Negara</dt><dd>${esc(document.getElementById('fNegara').value)}</dd>
+        <dt>Tipe Merek</dt><dd>${document.getElementById('fTipe').value}</dd>
+        <dt>Status Analisa</dt><dd>${document.getElementById('fStatus').value}</dd>
+      </dl>
+    </div>
+
+    <div class="panel gaugewrap">
+      <h2 style="justify-content:flex-start">2. Hasil Analisa — Peluang Lolos</h2>
+      ${gaugeSVG(pos)}
+      <div class="gauge-num">${t.total}%</div>
+      <div class="gauge-sub">Peluang Lolos</div><br>
+      ${pill(t.riskCls,t.riskLbl)}
+      <div class="scalebar">
+        <div style="background:var(--red)"></div><div style="background:var(--orange)"></div>
+        <div style="background:var(--amber)"></div><div style="background:#7FD8B4"></div><div style="background:var(--green)"></div>
+      </div>
+      <div class="scaleptr"><span style="left:${pos}%">▲</span></div>
+      <div class="scalelbl">
+        <div><b>&lt;60%</b>Tidak direkomendasikan</div><div><b>60–69%</b>Risiko tinggi</div>
+        <div><b>70–79%</b>Perlu perbaikan</div><div><b>80–89%</b>Aman</div><div><b>90–100%</b>Sangat aman</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Score Breakdown</h2>
+      <table class="sctable">
+        ${FACTORS.map(f=>`<tr>
+          <td style="width:44%">${f.name}</td>
+          <td><div class="bar"><i style="width:${(S.scores[f.id]/f.max)*100}%"></i></div></td>
+          <td class="num">${S.scores[f.id]}<small>/${f.max}</small></td>
+          <td class="num"><small>${f.w}</small></td>
+        </tr>`).join('')}
+      </table>
+      <div class="totalrow"><span style="font:700 13px 'Archivo';letter-spacing:.06em">TOTAL SCORE</span><b>${t.total}<small>/100</small></b></div>
+    </div>
+  </div>
+
+  <div class="dgrid">
+    <div class="panel">
+      <h2>4. Similarity Check (Pencarian DJKI)</h2>
+      ${S.sims.length?`<table class="dsim">
+        <thead><tr><th>No</th><th>Merek</th><th>Kelas</th><th>Similarity</th><th>Status</th></tr></thead>
+        <tbody>${S.sims.map((s,i)=>`<tr>
+          <td>${i+1}</td><td style="font-weight:600">${esc(s.nama)||'—'}</td><td>${esc(s.kelas)||'—'}</td>
+          <td class="simpct" style="color:${simColor(+s.sim)}">${s.sim}%</td>
+          <td><span class="badge ${s.status==='Aktif'?'b-green':s.status==='Dalam Proses'?'b-amber':'b-gray'}">${s.status}</span></td>
+        </tr>`).join('')}</tbody></table>
+        <p style="font-size:10.5px;color:var(--muted);margin-top:8px">*Similarity berdasarkan kombinasi fonetik, visual, konseptual dan kelas barang/jasa</p>`
+      :'<p class="empty">Belum ada data pembanding. Tambahkan pada tab Input Data.</p>'}
+    </div>
+
+    <div class="panel">
+      <h2>5. Analisa Kekuatan Merek (Distinctiveness)</h2>
+      <div class="dspec">
+        ${SPECTRUM.map(x=>`<div class="pt ${S.spec===x.id?'on':''}"><div class="dot">${S.spec===x.id?'✓':''}</div><b>${x.b}</b><small>${x.s}</small></div>`).join('')}
+      </div>
+      <div class="conclusion"><b>KESIMPULAN</b><br>Merek <b>"${esc(nama)}"</b> ${sp.txt}</div>
+    </div>
+
+    <div class="panel">
+      <h2>6. Risk Analysis (UU No. 20 Tahun 2016)</h2>
+      <ul class="drisk">
+        ${RISKS.map((r,i)=>{
+          const v=S.risk[i];
+          const b=v==='tidak'?'<span class="badge b-green">✓ Tidak</span>':v==='perlu'?'<span class="badge b-amber">! Perlu Diperhatikan</span>':'<span class="badge b-red">✕ Ya</span>';
+          return `<li><span>${r}</span>${b}</li>`;
+        }).join('')}
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h2>7. SWOT Analysis</h2>
+    <div class="dswot">
+      ${[['S','Strengths','var(--green)'],['W','Weaknesses','var(--amber)'],['O','Opportunities','var(--cyan)'],['T','Threats','var(--red)']].map(([k,tt,c])=>`
+        <div class="col"><h3 style="background:${c}">${tt}</h3>
+        <ul>${S.swot[k].map(x=>`<li>${esc(x)}</li>`).join('')||'<li style="color:var(--muted);font-style:italic">—</li>'}</ul></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <h2>8. Rekomendasi & Kesimpulan</h2>
+    <div class="recgrid">
+      <div>
+        <p style="font-size:13.5px;margin-bottom:10px">Berdasarkan hasil analisa di atas, merek <b>"${esc(nama)}"</b> memiliki
+        <b style="color:var(--cyan-soft)">PELUANG LOLOS PENDAFTARAN sebesar ${t.total}%</b> dengan kategori <b>${t.band}</b>${t.hardStop?' — terdapat pelanggaran ketentuan UU Merek yang harus diselesaikan terlebih dahulu':''}.</p>
+        <ul class="recsteps">${recSteps.map(x=>`<li>${x}</li>`).join('')}</ul>
+        ${stmt?`<div class="conclusion" style="margin-top:14px;border-color:var(--cyan)"><b>REKOMENDASI / STATEMENT</b><br><span style="white-space:pre-line">${esc(stmt)}</span></div>`:''}
+      </div>
+      <div class="recstatus" style="background:${t.recommended?'var(--green-bg)':'var(--red-bg)'};border:1px solid ${t.recommended?'var(--green)':'var(--red)'}">
+        <div style="font:700 11px 'Archivo';letter-spacing:.1em;color:var(--muted)">STATUS REKOMENDASI</div>
+        <div class="ico">${t.recommended?'✅':'⛔'}</div>
+        <div class="big" style="color:${t.recommended?'var(--green)':'var(--red)'}">${t.recommended?'Direkomendasikan untuk Didaftarkan':'Tidak Direkomendasikan — Perlu Revisi'}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>9. Checklist Sebelum Memberikan Hasil ke Client · ${doneChecks}/${CHECKS.length} selesai</h2>
+    <div class="dcheck">
+      ${CHECKS.map((c,i)=>`<div><span class="${S.checks[i]?'mark-ok':'mark-no'}">${S.checks[i]?'✓':'○'}</span>${c}</div>`).join('')}
+    </div>
+  </div>
+
+  <div style="text-align:right;font-size:11.5px;color:var(--muted);margin-top:10px">
+    Tanggal Analisa: <b style="color:var(--ink)">${document.getElementById('mDate').value||'—'}</b> · Analyst: <b style="color:var(--ink)">${esc(document.getElementById('mAnalyst').value)||'—'}</b> · By Seraphine — Intellectual Property Services
+  </div>`;
+}
+
+/* ================= TABS / PRINT / SAMPLE / RESET ================= */
+function switchTab(t){
+  document.getElementById('inputView').style.display=t==='input'?'block':'none';
+  document.getElementById('dash').style.display=t==='dash'?'block':'none';
+  document.getElementById('tabInput').classList.toggle('active',t==='input');
+  document.getElementById('tabDash').classList.toggle('active',t==='dash');
+  if(t==='dash')render();
+  window.scrollTo({top:0});
+}
+function printDash(){
+  switchTab('dash');
+  render();
+  requestAnimationFrame(()=>setTimeout(()=>window.print(),150));
+}
+window.addEventListener('beforeprint',()=>{switchTab('dash');render();});
+
+function loadSample(){
+  document.getElementById('fNama').value='BATIK MEGAH';
+  document.getElementById('fPemohon').value='PT Batik Megah Indonesia';
+  document.getElementById('fDetail').value='Kain batik tulis & cap motif megamendung; kemeja dan gamis batik pria/wanita; jasa toko retail batik online & offline.';
+  document.getElementById('fStatement').value='Merek layak diajukan segera untuk mengunci tanggal prioritas penerimaan. Siapkan varian desain logo alternatif sebagai mitigasi jika muncul oposisi dari pemilik "BATIK MEGA" selama masa pengumuman, dan alokasikan anggaran monitoring merek selama 6 bulan ke depan.';
+  S.kelas=[24,25,35];renderKelas();renderAutoProduk();
+  S.sims=[
+    {nama:'BATIK MEGA',kelas:'24, 25, 35',sim:88,status:'Aktif'},
+    {nama:'MEGA BATIK INDONESIA',kelas:'24, 25',sim:74,status:'Aktif'},
+    {nama:'BATIKMEGAH COLLECTION',kelas:'24, 25',sim:46,status:'Aktif'},
+    {nama:'BATIK KITA',kelas:'24, 35',sim:31,status:'Aktif'},
+    {nama:'MEGAH BATIK PREMIUM',kelas:'25, 35',sim:28,status:'Aktif'},
+  ];renderSims();
+  S.spec='arbitrary';buildSpectrum();
+  S.risk=RISKS.map((_,i)=>i===5?'perlu':'tidak');buildRisks();
+  S.scores={identik:25,fonetik:12,visual:9,konseptual:8,distinct:8,kelas:10,terkenal:5,dilarang:5};buildFactors();
+  S.swot={
+    S:['Nama cukup unik dan mudah diingat','Memiliki kombinasi kata yang kuat','Logo memiliki ciri khas','Tidak sama dengan merek terkenal'],
+    W:['Terdapat kata umum "BATIK"','Fonetik mirip dengan "BATIK MEGA"','Sudah ada merek sejenis di kelas 24 & 25'],
+    O:['Peluang besar jika didaftarkan lebih awal','Dapat diperluas ke kelas lain','Pasar batik terus berkembang'],
+    T:['Potensi keberatan dari pemilik merek mirip','Pemeriksaan substantif bisa lebih ketat karena ada kemiripan'],
+  };buildSwotInput();
+  S.checks=CHECKS.map(()=>true);buildChecks();
+  render();switchTab('dash');
+}
+function resetAll(){
+  if(!confirm('Hapus semua data dan mulai analisa baru?'))return;
+  ['fNama','fPemohon','fDetail','fStatement'].forEach(id=>document.getElementById(id).value='');
+  S={kelas:[],sims:[],spec:'arbitrary',risk:RISKS.map(()=>'tidak'),
+     scores:Object.fromEntries(FACTORS.map(f=>[f.id,f.max])),
+     swot:{S:[],W:[],O:[],T:[]},checks:CHECKS.map(()=>false)};
+  renderKelas();renderAutoProduk();renderSims();buildSpectrum();buildRisks();buildFactors();buildSwotInput();buildChecks();render();
+  switchTab('input');
+}
+
+/* init */
+document.getElementById('mDate').valueAsDate=new Date();
+renderKelas();renderAutoProduk();renderSims();buildSpectrum();buildRisks();buildFactors();buildSwotInput();buildChecks();render();
+</script>
+</body>
+</html>
